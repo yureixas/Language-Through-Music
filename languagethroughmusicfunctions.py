@@ -1,6 +1,12 @@
 import urllib.parse, urllib.request, urllib.error, json
 import pprint
 
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+
 #For my API, I will be using LRCLIB API which is an API that can pull up lyrics 
 # Here is the documentation: https://lrclib.net/docs 
 
@@ -94,12 +100,42 @@ def get_lyrics(track_name, artist_name=None):
 
 #print("Retrieving Lyrics for " + track_name)
 #print(get_lyrics(track_name, artist_name))
+
+
+def translate_word(word, target_language="en"):
+    if word == "":
+        return ""
+    
+    baseurl = "https://translation.googleapis.com/language/translate/v2"
+
+    translation_id = {"q": word, "target": target_language, "key": GOOGLE_API_KEY}
+
+    translation_str = urllib.parse.urlencode(translation_id)
+    
+    translation_request = baseurl + "?" + translation_str
+    
+
+
+    req = urllib.request.Request(
+    translation_request,
+    headers={'User-Agent': 'Mozilla/5.0'}
+    )
+    response = urllib.request.urlopen(req)
+
+    translation_response_str = response.read().decode()
+
+    translation_data = json.loads(translation_response_str)
+
+    return translation_data["data"]["translations"][0]["translatedText"]
+
+
 def strip_word_punctuation(word):
     return word.strip("`.,()<>\"\\'~?!;*:[]-+/&—")
 
 def lyric_words(lyrics):
     
     lyric_word_list = {}
+    translation_cache = {}
 
     lyric_line = lyrics.split("\n")
 
@@ -113,15 +149,27 @@ def lyric_words(lyrics):
 
                 word = strip_word_punctuation(word)
 
+                if word in translation_cache:
+                    translation = translation_cache[word]
+
+                else:
+                    translation = translate_word(word)
+                    translation_cache[word] = translation
+
 
                 if word not in lyric_word_list:
-                    lyric_word_list[word] = {"lyrics": [line] }
+                    lyric_word_list[word] = {"lyrics": [line], "translation": translation}
                 
     return lyric_word_list
 
 
-lyrics = get_lyrics("Amar y querer")
+#lyrics = get_lyrics("Amar y querer")
 
-freq = lyric_words(lyrics)
+#freq = lyric_words(lyrics)
 
-print(freq)
+#print(freq)
+
+
+
+
+    

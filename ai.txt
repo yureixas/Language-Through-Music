@@ -1,1 +1,3 @@
-AI statement: I did not use AI for this project, only looked up references from online resources (such as StackOverflow) and class resources
+AI statement: I did use AI for this project, only to look up quickly references from online resources 
+(such as StackOverflow) to troubleshoot any issues I had with connecting to the .venv and also 
+connecting to the Google Cloud API key to my project and learn how to stay within the rates with cacheing.
