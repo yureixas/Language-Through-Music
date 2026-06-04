@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+ {% block content %}
+
+ <div class="container m-4 ">
+
+
+
+
+{% if cards|length == 0 %}
+
+    
+        <div class="col-sm-9  offset-1 col-md-6 col-lg-8">
+                <div class="alert alert-warning" role="alert">{{ error }} <br> Please go back and try again.</div>
+        </div>
+     
+
+    
+{% else %}
+ <div class="col-12 mt-5 offset-2">
+<h2 class="flashcard-title">
+    {{cards|length}} flashcards created
+    <br> 
+    Song Title: {{song_title}}
+    <br> 
+    
+    {% if artist %}
+    By {{ artist }}
+    {%endif%}
+
+</h2>
+       
+            {% for card in cards %}
+
+            <div class="card container m-4 col-6">
+                <div class = "card-body text-center ">
+                    <div class="card-title word">
+                        <h3>{{ card.word }}</h3>
+                    </div>
+
+                    <div class="translation">
+                       <span id="meaning"> Meaning: </span> <br> <b>{{ card.translation }} </b>
+                    </div>
+                    <br>
+                    <div class="lyric_text">
+                        Lyric: "{{ card.lyric | safe }}"
+                    </div>
+
+                    
+                </div>
+            </div>
+
+            {% endfor %}
+        </div>
+
+{%endif%}
+</div>
+{% endblock %}
