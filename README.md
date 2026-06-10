@@ -1,2 +1,19 @@
 # Language-Through-Music
-A project focused on learning new words in other languages through the songs that you like
+A project focused on learning new words in other languages through the songs that you like by creating vocabulary flashcards.
+
+This is a python Flask app that uses LRCLIB API (https://lrclib.net/docs) 
+and Google Translate API (https://docs.cloud.google.com/translate/docs/reference/rest). 
+An API Key is necessary for Google Translate API to run this project.
+You can learn more about generating a key here:
+https://docs.cloud.google.com/api-keys/docs 
+
+
+The current languages available for this project are:
+English
+Spanish
+French
+Portuguese
+Italian
+Russian
+
+More languages may be added in the future.
