@@ -16,22 +16,28 @@
 
     
 {% else %}
- <div class="col-12 mt-5 offset-2">
-<h2 class="flashcard-title">
-    {{cards|length}} flashcards created
-    <br> 
-    Song Title: {{song_title}}
-    <br> 
-    
-    {% if artist %}
-    By {{ artist }}
-    {%endif%}
+ 
+    <div class="col-12">
+        <h2 class="flashcard-title">
+        
+            <span id="song-title-text"> Song Title: {{song_title}}</span>
+            <br> 
+            <span id="artist-text">
+            {% if artist %}
+            Artist: {{ artist }}
+            {%endif%}
+            </span>
+            <br>
+            <span id="flashcard-text">
+            {{cards|length}} flashcards created:
+            </span>
 
-</h2>
-       
+        </h2>
+    </div>
+    <div class="col-12 mt-4 offset-2">
             {% for card in cards %}
 
-            <div class="card container m-4 col-6">
+            <div class="card container m-4 col-6 offset-2">
                 <div class = "card-body text-center ">
                     <div class="card-title word">
                         <h3>{{ card.word }}</h3>

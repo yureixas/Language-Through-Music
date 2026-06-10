@@ -1,9 +1,14 @@
+body{
+   
+    font-family:'Segoe UI', Tahoma, Verdana, sans-serif
+}
+
 .lyric_text{
     font-size: 10px;
 }
 
 .flashcard-title{
-    font-size: 30px;
+    font-size: 16px;
 }
 
 #meaning{
@@ -12,4 +17,16 @@
 
 #language_opts{
     font-size:10px;
+}
+
+#artist-text{
+    font-size: 14px;
+}
+
+#song-title-text{
+    font-size: 20px;
+}
+
+#flashcard-text{
+    color: blue;
 }

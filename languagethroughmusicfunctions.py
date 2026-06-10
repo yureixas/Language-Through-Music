@@ -5,9 +5,10 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+GOOGLE_API_KEY = os.getenv("GOOGLE_TRANSLATE_API_KEY")
+PROJECT_ID = os.getenv("PROJECT_ID")
 
-TESTING_MODE = True
+TESTING_MODE = False
 
 #For my API, I will be using LRCLIB API which is an API that can pull up lyrics 
 # Here is the documentation: https://lrclib.net/docs 
@@ -39,10 +40,6 @@ def search_song(track_name, artist_name=None):
 
     return song_data
 
-
-
-print("--- search_song_safe() ---")
-
 #safe version
 
 def search_song_safe(track_name, artist_name=None):
@@ -51,14 +48,13 @@ def search_song_safe(track_name, artist_name=None):
         return search_song(track_name, artist_name)
     except urllib.error.HTTPError as e:
         print("Error trying to receive data:", e)
-        return None
+        raise RuntimeError("LRCLIB API failed")
     except urllib.error.URLError as e:
         print("Error trying to receive data:", e)
-        return None
+        raise RuntimeError("LRCLIB API unreachable")
     except BaseException as e:
         print("Error trying to receive data:", e)
-        return None
-
+        raise RuntimeError("LRCLIB failed")
 
 print("---get_song()---")
 
@@ -76,83 +72,65 @@ def get_song(track_name, artist_name=None):
 
     return song_id
 
-print("--- get_lyrics() ---")
+print("---Translating words ---")
 
-def get_lyrics(track_name, artist_name=None):
-    song = get_song(track_name, artist_name)
+def fake_translate_word(words):
+    return {word: word + "_translation_placeholder" for word in words}
 
-    if not song:
-        return None
-
-    lyrics = song['lyrics']
-
-    return lyrics
-
-
-#pprint.pprint(search_song_safe("Billie Jean", "Michael Jackson"))
-
-#Misspelled on purpose 
-#pprint.pprint(search_song_safe("Billie Jean", "Michel Jackson"))
-
-#First result song formatted
-#pprint.pprint(get_song("Billie Jean", "Michael Jackson"))
-
-#track_name = input("Enter song name: ")
-#artist_name = input("Enter artist name: ")
-
-#print("Retrieving Lyrics for " + track_name)
-#print(get_lyrics(track_name, artist_name))
-
-
-def translate_word(word, target_language):
-    if word == "":
-        return ""
-    
+def translate_word(words, target_language):
+   
     baseurl = "https://translation.googleapis.com/language/translate/v2"
 
-    translation_id = {"q": word, "target": target_language, "key": GOOGLE_API_KEY}
+    url = baseurl + "?key=" + GOOGLE_API_KEY
 
-    translation_str = urllib.parse.urlencode(translation_id)
-    
-    translation_request = baseurl + "?" + translation_str
-    
+    body = {
+        "q": words,
+        "target": target_language,
+        "format": "text"
+    }
 
+    data = json.dumps(body).encode("utf-8")
 
     req = urllib.request.Request(
-    translation_request,
-    headers={'User-Agent': 'Mozilla/5.0'}
+        url,
+        data=data, 
+        headers={"Content-Type": "application/json"},
+        method="POST"
     )
-    response = urllib.request.urlopen(req)
 
-    translation_response_str = response.read().decode()
+    try:
+        response = urllib.request.urlopen(req)
+        translation_data = json.loads(response.read().decode())
 
-    translation_data = json.loads(translation_response_str)
+    except urllib.error.HTTPError as e:
+        error_data = json.loads(e.read().decode())
+        raise Exception(error_data["error"]["message"])
 
-    return translation_data["data"]["translations"][0]["translatedText"]
+    translations = translation_data["data"]["translations"]
 
-def fake_translate_word(word, target_language="en"):
-    return word + "_translation_placeholder"
+    return { words[i]: translations[i]["translatedText"] for i in range(len(words))}
 
+def translate_word_safe(words, target_language):
 
-def translate_word_safe(word, target_language):
+    if not words:
+        return {}
+
     if TESTING_MODE == True:
-        return fake_translate_word(word, target_language)
+        return fake_translate_word(words)
     
     try:
-        return translate_word(word, target_language)
+        return translate_word(words, target_language)
     except urllib.error.HTTPError as e:
         print("Error trying to receive data:", e)
-        return word
+        raise RuntimeError("Translation API failed")
     except urllib.error.URLError as e:
         print("Error trying to receive data:", e)
-        return word
-    except BaseException as e:
+        raise RuntimeError("Translation API unreachable")
+    except Exception as e:
         print("Error trying to receive data:", e)
-        return word
+        raise RuntimeError("Translation failed")
 
-
-
-
+print("---Filtering and creating flashcards---")
 
 def strip_word_punctuation(word):
     return word.strip("`.,()<>\"\\'~?!;*:[]-+/&—")
@@ -223,12 +201,12 @@ def filter_word(word, source_language):
         },
 
         "ru": {
-            "и", "или", "но",
-            "в", "на", "с", "к", "по", "за", "от", "до",
+            "и", "или", "но", "на",
+            "в", "в", "на", "с", "с", "к", "по", "за", "от", "до",
             "это", "этот", "эта", "эти",
             "я", "ты", "он", "она", "мы", "вы", "они",
             "меня", "тебя", "нас", "вас",
-            "мой", "моя", "моё", "мои",
+            "мой", 'мне', "из", "a", "ай", "моя", "моё", "мои",
             "твой", "твоя", "твои",
             "есть", "был", "была", "были",
             "кто", "что", "когда", "где", "как",
@@ -237,17 +215,16 @@ def filter_word(word, source_language):
     }
 
 
-    if source_language  not in common_words:
+    if source_language not in common_words:
         return True
     
     return word not in common_words[source_language]
 
-
 def highlight_word(lyric, word):
-    normal_words = lyric.split()
-    sentence = []
 
     word = word.lower()
+    normal_words = lyric.split()
+    sentence = []
 
     for normal_word in normal_words:
         clean_word = strip_word_punctuation(normal_word.lower())
@@ -261,13 +238,11 @@ def highlight_word(lyric, word):
     return " ".join(sentence)
 
 def lyric_words(lyrics, source_language, target_language):
-    
-    lyric_word_list = {}
-    translation_cache = {}
 
-    lyric_line = lyrics.split("\n")
+    lyrics_context = {}
+    translate_words_list = set()
 
-    for line in lyric_line:
+    for line in lyrics.split("\n"):
         sentence = line.strip()
 
         if not sentence:
@@ -276,7 +251,6 @@ def lyric_words(lyrics, source_language, target_language):
         words = sentence.lower().split()
 
         for raw_word in words:
-
                 word = strip_word_punctuation(raw_word)
 
                 if not word:
@@ -285,24 +259,30 @@ def lyric_words(lyrics, source_language, target_language):
                 if not filter_word(word, source_language):
                     continue
 
-                if word in translation_cache:
-                    translation = translation_cache[word]
+                translate_words_list.add(word)
 
-                else:
-                    translation = translate_word_safe(word, target_language)
-                    translation_cache[word] = translation
+                if word not in lyrics_context:
+                    lyrics_context[word] = sentence
 
+    print("FINAL WORD LIST:", translate_words_list)
 
-                if word not in lyric_word_list:
-                    lyric_word_list[word] = {"lyrics": sentence, "translation": translation}
+    translations = translate_word_safe(list(translate_words_list), target_language)
+
+    flashcard_list = {}
+
+    for word in translate_words_list:
+            flashcard_list[word] = {"lyrics": lyrics_context[word], "translation": translations.get(word)}
                     
-    return lyric_word_list
+    return flashcard_list
 
 def create_flashcards(track_name, artist_name=None, source_language="en", target_language="en"):
-    lyrics = get_lyrics(track_name, artist_name)
+    
+    song = get_song(track_name, artist_name)
 
-    if not lyrics:
+    if not song:
         return []
+
+    lyrics = song["lyrics"]
     
     vocabulary = lyric_words(lyrics, source_language, target_language)
 
@@ -312,10 +292,17 @@ def create_flashcards(track_name, artist_name=None, source_language="en", target
     flashcards = []
 
     for word, word_dict in vocabulary.items():
-
         highlighted = highlight_word(word_dict["lyrics"], word)
         flashcards.append({"word": word, "translation": word_dict["translation"], "lyric": highlighted})
 
     return flashcards
 
-    
+
+
+if __name__ == "__main__":
+
+    track_name = input("Enter song name: ")
+    artist_name = input("Enter artist name: ")
+
+    print("Retrieving data for " + track_name)
+    pprint.pprint(get_song(track_name, artist_name))

@@ -1,5 +1,12 @@
-AI statement: I did use AI for this project, only to look up quickly references from online resources 
-(such as StackOverflow) to troubleshoot any issues I had with connecting to the .venv and also 
-connecting to the Google Cloud API key to my project and learn how to stay within the rates with cacheing.
+AI statement: I did use ChatGPT for this project. I used it to look up quick references from online resources 
+(such as StackOverflow) and to troubleshoot any issues or debug how to connect to the Google Cloud API key to my project
+and learn how to stay within the rates with cacheing. I had help with AI with debugging the lyric_words() function, 
+highlight_word() function, and translate_word() function to help me retrieve from the Google Cloud Translation POST method.
+
 I also used it to help me generate a list of common words, where I tweaked it to make sure they were very common words,
-for each source language so I could easily remove them from my words dictionary.
+for each source language so I could easily remove them from my words dictionary. This is seen in the filter_words() method, 
+which is AI generated.
+
+I also had help with AI with helping me figure out how to make the DB database work for my Flask app. Lines 57 to 79 in 
+app.py were written by AI and modified by me to work with my program.
+
