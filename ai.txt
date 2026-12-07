@@ -1,1 +1,10 @@
-AI statement: No use of AI yet
+AI statement: 
+
+I used AI to create help with creating API access to LRCLIB API and Wikitionary API. 
+Then I had it help with creating the bookmark page for each individual flashcard.
+
+Here is the full link to the transcript:
+https://chatgpt.com/share/6b165060-6e48-83e8-a4df-347d623049e0 
+
+I modified it by changing the variables to fit correctly with the LRCLIB array variables and 
+also adjusted the css.

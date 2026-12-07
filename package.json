@@ -24,6 +24,7 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
+    "@google-cloud/translate": "^10.3.0",
     "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

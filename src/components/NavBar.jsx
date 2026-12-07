@@ -30,10 +30,13 @@ if (user === null) {
 
   return (
     <nav className="navbar">
-      <h1> Language Through Music</h1>
-      <Link to="/">Home</Link>
-      <Link to="/login">Log in</Link>
-      <Link to="/lounge"></Link>
+      <h1> <Link to="/">Language Through Music</Link></h1>
+      <div>
+        <Link to="/search">Search</Link>
+        <Link to="/bookmark">Bookmark</Link>
+        <Link to="/review">Review</Link>
+        <Link to={`/profile/${user.email}`}>Profile</Link>
+      </div>
     </nav>
   );
 }

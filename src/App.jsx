@@ -4,9 +4,11 @@ import NavBar from "./components/NavBar";
 import Home from "./pages/Home";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import Lounge from "./pages/Lounge";
+import Search from "./pages/Search";
 import NotFound from "./pages/NotFound";
-import Member from "./pages/Member";
+import Profile from "./pages/Profile";
+import Bookmark from "./pages/Bookmark";
+import Review from "./pages/Review";
 import "./App.css";
 
 function App() {
@@ -17,8 +19,10 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/lounge" element={<Lounge />} />
-        <Route path="/members/:name" element={<Member />} />
+        <Route path="/search" element={<Search />} />
+        <Route path="/bookmark" element={<Bookmark />} />
+        <Route path="/review" element={<Review />} />
+        <Route path="/profile/:name" element={<Profile />} />
         {/* Catch-all 404 route: matches any URL the routes above don't */}
         <Route path="*" element={<NotFound />} />
       </Routes>

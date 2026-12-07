@@ -2,8 +2,8 @@
 function Home() {
   return (
     <div className="home">
-      <h1>Welcome to the Club Lounge</h1>
-      <p>Sign up or log in to enter the members-only lounge.</p>
+      <h1>Welcome to Language Through Music</h1>
+      <p>Sign up or log in to search a song.</p>
     </div>
   );
 }
