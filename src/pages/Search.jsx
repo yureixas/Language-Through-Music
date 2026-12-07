@@ -1,8 +1,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getSong } from "../backend/songBackend";
-import { getDefinition } from "../backend/wikitionaryBackend";
+import { createFlashcards } from "../backend/songBackend";
+
 
 function Search() {
   const [songTitle, setSongTitle] = useState("");
@@ -11,8 +11,6 @@ function Search() {
   const [targetLanguage, setTargetLanguage] = useState("en");
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [songData, setSongData] = useState(null);
 
 
   const navigate = useNavigate();
@@ -21,74 +19,29 @@ function Search() {
     e.preventDefault();
 
     setError("");
-    setLoading(true);
     
     try {
-      // Retrieve song lyrics
-      const song = await getSong(songTitle, artist);
+    const result = await createFlashcards(
+      songTitle,
+      artist,
+      sourceLanguage,
+      targetLanguage
+    );
 
-      // Separate lyrics into lines
-      const lines = song.lyrics.split("\n").filter(
-        (line) => line.trim() !== ""
-      );
-
-      // Create one flashcard per unique word
-      const words = [
-        ...new Set(
-          lines.flatMap((line) =>
-            line.match(/[\p{L}]+/gu) || []
-          ).map((word) => word.toLowerCase())
-        ),
-      ];
-
-      // Retrieve dictionary definitions
-      const flashcards = await Promise.all(
-        words.map(async (word) => {
-          let definitions = null;
-
-          try {
-            definitions = await getDefinition(
-              word,
-              sourceLanguage
-            );
-
-            
-          } catch (error) {
-            console.log(`No definition for ${word}`);
-          }
-
-          // Find a lyric line containing the word
-          const context = lines.find((line) =>
-            line.toLowerCase().match(
-              new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, "u")
-            )
-          );
-
-          return {
-            word,
-            definitions,
-            context: context || "",
-          };
-        })
-      );
-
-      // Navigate to Bookmark page
-
-      
-      navigate("/bookmark", {
-        state: {
-          song,
-          flashcards,
-          sourceLanguage,
-          targetLanguage,
-        },
-      });
+    navigate("/bookmark", {
+      state: {
+        song: result.song,
+        flashcards: result.flashcards,
+        originalLyrics: result.originalLyrics,
+        translatedLyrics: result.translatedLyrics,
+        sourceLanguage,
+        targetLanguage,
+      },
+    });
 
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    } 
 }
   
 
@@ -167,7 +120,7 @@ function Search() {
         <button type="submit">Generate Flashcards</button>
       </form>
 
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
     </div>
   );
 }

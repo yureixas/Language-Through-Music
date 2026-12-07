@@ -34,12 +34,14 @@ function Bookmark() {
 
   return (
     <div className="bookmark-page">
-      <h1>{song.track_name}</h1>
-      <h3>{song.artist_name}</h3>
-
-      <p>
-        {flashcards.length} vocabulary words
-      </p>
+     <div className="song-info-nav">
+        <div className="song-info">
+        <h1>{song.title}</h1>
+        <h3>{song.artist}</h3>
+        </div>
+     
+      <p>{flashcards.length} vocabulary words </p>
+      </div>
 
       <div className="flashcard-grid">
         {flashcards.map((card) => {
@@ -55,38 +57,42 @@ function Bookmark() {
                 <>
                   <h3>{card.word}</h3>
 
-                  {card.definitions?.length > 0 ? (
-                    card.definitions.map((entry, index) => (
+                  {card.translation?.length > 0 ? (
+                    card.translation.map((entry, index) => (
                       <div key={index}>
-                        <i>{entry.partOfSpeech}</i>
+                        <i className="flashcard-title">{entry.partOfSpeech}</i>
 
+                        <div>
                         {entry.definitions.map((definition, i) => (
-                          <p key={i}>{definition}</p>
+                          <p className="flashcard-definition" key={i}>
+                            {definition}
+                          </p>
                         ))}
+                        </div>
                       </div>
                     ))
                   ) : (
                     <p>No definition found.</p>
                   )}
 
-                  <p>
+                  
                     <strong>Lyric context:</strong>
                     <br />
-                    {card.context}
-                  </p>
+                    <p dangerouslySetInnerHTML={{ __html: card.lyric }} />
+                  
                 </>
               ) : (
-                <>
+                <div>
                   <h2>{card.word}</h2>
-                  <p>Click to reveal</p>
-                </>
+                  <p className="flashcard-reveal">Click to reveal</p>
+                </div>
               )}
             </div>
           );
         })}
       </div>
 
-      <button onClick={() => navigate("/")}>
+      <button className="anotherSongBtn" onClick={() => navigate("/")}>
         Search Another Song
       </button>
     </div>

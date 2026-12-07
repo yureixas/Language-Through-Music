@@ -125,10 +125,13 @@
 }
 
 .flashcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   border: 1px solid #ddd;
   border-radius: 12px;
-  padding: 20px;
-  min-height: 200px;
+  padding: 70px;
+  gap: 15px;
   cursor: pointer;
   background-color: white;
   transition: transform 0.2s, box-shadow 0.2s;
@@ -139,6 +142,10 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+.flashcard:hover p {
+  font-size: 14px;
+}
+
 .flashcard h2 {
   text-align: center;
 }
@@ -146,3 +153,48 @@
 .flashcard p {
   font-size: 12px;
 }
+
+.flashcard-reveal {
+  font-size: 12px;
+  color: #888;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.flashcard-title {
+  font-weight: bold;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.flashcard-definition {
+  margin-left: 10px;
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.song-info-nav {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.song-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.5;
+}
+
+.anotherSongBtn {
+  width: 10px;
+  background-color: #292929;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 40px;
+}
+
