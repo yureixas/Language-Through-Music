@@ -1,10 +1,10 @@
-AI statement: 
+# AI statement: 
 
-12/03/26
+## 12/03/26
 
 No AI use, I set up signin and login page to Firebase.
 
-12/06/26
+## 12/06/26
 
 I used AI to create help with creating API access to LRCLIB API and Wikitionary API. 
 Then I had it help with creating the bookmark page for each individual flashcard.
@@ -16,7 +16,7 @@ I modified it by changing the variables to fit correctly with the LRCLIB array v
 also adjusted the css.
 
 
-12/07/26
+## 12/07/26
 
 I used AI to rewrite songBackend.js to match previous code that I had written in my HCDE310 project and convert it from Flask (Python)
 to JavaScript
@@ -26,7 +26,7 @@ https://chatgpt.com/share/6b17086a-ee4c-83e8-ba25-f94b5a0b4823
 
 I modified it by adjusting the code to be able to work with Search.jsx and Bookmark.jsx
 
-12/16/26
+## 12/16/26
 
 I used AI to help with debugging and figuring out how to make the flashcards can be stored into Firebase storage.
 

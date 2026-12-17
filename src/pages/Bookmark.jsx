@@ -76,16 +76,6 @@ function Bookmark() {
 
 
 
-  function toggleCard(word) {
-    setRevealedCards((previous) =>
-      previous.includes(word)
-        ? previous.filter((item) => item !== word)
-        : [...previous, word]
-    );
-  }
-
-
-  // Handle users opening Bookmark directly
 
   
   if (flashcardSets.length === 0) {
@@ -104,7 +94,9 @@ function Bookmark() {
 
   if (user === null) {
   return (
+    <div className="bookmark-page">
     <p>Checking you're logged in...</p>
+    </div>
   );
 }
 

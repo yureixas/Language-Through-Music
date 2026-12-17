@@ -81,3 +81,20 @@ button:hover {
   color: #b00020;
 }
 
+.search{
+  color: rgb(0, 0, 75);
+}
+
+button:disabled { 
+  background-color: grey;
+  opacity: 0.6;
+   cursor:not-allowed;
+}
+
+input:disabled{
+  cursor:not-allowed;
+}
+
+select:disabled{
+  cursor:not-allowed;
+}

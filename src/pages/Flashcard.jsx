@@ -88,9 +88,6 @@ function Flashcard() {
   return (
     <div className="flashcard-page">
       <div className="flashcard-page-header">
-        <p className="flashcard-language">
-          Language: {languageName}
-        </p>
 
         <div className="flashcard-song-info">
           <h2>Song Title: {song.title}</h2>
@@ -144,6 +141,7 @@ function Flashcard() {
           <div className="flashcard-lyric">
             <strong>Lyric context:</strong>
             <p dangerouslySetInnerHTML={{ __html: card.lyric || "" }} />
+            <p> {card.lyricTranslation}</p>
           </div>
         ) : (
           <p className="flashcard-tap-lyric">

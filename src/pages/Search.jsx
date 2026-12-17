@@ -15,6 +15,9 @@ function Search() {
   const [sourceLanguage, setSourceLanguage] = useState("es");
   const [targetLanguage, setTargetLanguage] = useState("en");
   const [error, setError] = useState("");
+  const [search, setSearch] = useState(false);
+
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -34,19 +37,25 @@ function Search() {
   if (user === null) {
     
     return (
-      <p>
-        Checking you're logged in...
-      </p>
+      <div className="search-page">
+        <p>
+          Checking you're logged in...
+        </p>
+      </div>
     );
   }
 
   async function handleSearch(e) {
     e.preventDefault();
+
+    if (search) return;
+
     setError("");
+    setSearch(true);
     
     try {
     const result = await createFlashcards( songTitle, artist, sourceLanguage, targetLanguage );
-       console.log("A: got result");
+      
 
       const setId = `${result.song.id}_${targetLanguage}`;
       const ref = doc(db, "flashcardSets", setId)
@@ -61,6 +70,7 @@ function Search() {
         song: result.song,
         flashcards: result.flashcards,
         originalLyrics: result.originalLyrics,
+        translatedLyrics: result.translatedLyrics,
         sourceLanguage,
         targetLanguage,
         
@@ -73,9 +83,12 @@ function Search() {
        navigate(`/flashcard-set/${setId}`);
     
     
-    } catch (err) {
-      setError(err.message);
+    } catch (e) {
+      setError(e.message);
     } 
+    finally{
+      setSearch(false);
+    }
 }
   
 
@@ -100,6 +113,7 @@ function Search() {
           value={songTitle}
           onChange={(e) => setSongTitle(e.target.value)}
           required
+          disabled={search}
         />
 
         <label htmlFor="artist">Artist Name <i>(Optional)</i></label>
@@ -110,6 +124,7 @@ function Search() {
           id="artist"
           value={artist}
           onChange={(e) => setArtist(e.target.value)}
+          disabled={search}
         />
 
         <label htmlFor="source_language">Original Language</label>
@@ -120,6 +135,7 @@ function Search() {
           value={sourceLanguage}
           onChange={(e) => setSourceLanguage(e.target.value)}
           required
+          disabled={search}
         >
           <option value="es">Spanish</option>
           <option value="en">English</option>
@@ -137,16 +153,20 @@ function Search() {
           id="target_language"
           value={targetLanguage}
           onChange={(e) => setTargetLanguage("en")}
+          disabled={search}
         >
           <option value="en">English</option>
           
         </select>
 
-        <p className="mt-2" id="language_opts">
+        <p>
           <i>*Only language options right now... There may be more in the future</i>
         </p>
 
-        <button type="submit">Generate Flashcards</button>
+        <button type="submit" disabled={search}>Generate Flashcards</button>
+
+        {search && <p className="search">Searching and creating flashcards... Please hold on</p>}
+
       </form>
 
       {error && <p className="error">{error}</p>}

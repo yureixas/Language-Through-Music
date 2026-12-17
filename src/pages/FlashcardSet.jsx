@@ -95,8 +95,8 @@ if (!song) {
     <div className="flashcard-set-page">
      <div className="song-info-nav">
         <div className="song-info">
-          <h1>{song.title}</h1>
-          <h3>{song.artist}</h3>
+          <h1>Song Title: {song.title}</h1>
+          <h3>Artist: {song.artist}</h3>
         </div>
      
       <p>{flashcards.length} vocabulary words </p>

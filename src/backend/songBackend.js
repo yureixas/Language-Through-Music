@@ -280,46 +280,76 @@ const TRANSLATE_URL = "https://translation.googleapis.com/language/translate/v2"
 const TRANSLATE_KEY = import.meta.env.VITE_GOOGLE_TRANSLATE_KEY;
 
 
+export async function translateLyrics(lyrics, sourceLanguage, targetLanguage) {
+  const lines = lyrics
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 
+  const uniqueLines = [...new Set(lines)]; // repeated chorus lines only get translated once
+  const translations = {};
+  const BATCH_SIZE = 100; 
+
+  for (let i = 0; i < uniqueLines.length; i += BATCH_SIZE) {
+    const batch = uniqueLines.slice(i, i + BATCH_SIZE);
+
+    const response = await fetch(`${TRANSLATE_URL}?key=${TRANSLATE_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        q: batch,
+        source: sourceLanguage,
+        target: targetLanguage,
+        format: "text",
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to translate lyrics.");
+    }
+
+    const data = await response.json();
+
+    data.data.translations.forEach((result, index) => {
+      translations[batch[index]] = result.translatedText;
+    });
+  }
+
+  return translations;
+}
 
 export async function createFlashcards(trackName, artistName, sourceLanguage, targetLanguage) {
-
   const song = await getSong(trackName, artistName);
-
-  if (!song) {
-    return [];
-  }
+  if (!song) return [];
 
   const lyrics = song.lyrics;
 
-  const vocabulary = await getLyricWords(
-    lyrics,
-    sourceLanguage,
-    targetLanguage
-  );
+  const vocabulary = await getLyricWords(lyrics, sourceLanguage);
+  if (Object.keys(vocabulary).length === 0) return [];
 
-  if (Object.keys(vocabulary).length === 0) {
-    return [];
+
+  let translatedLines = {};
+  try {
+    translatedLines = await translateLyrics(lyrics, sourceLanguage, targetLanguage);
+  } catch (error) {
+    console.warn("Lyric translation failed:", error);
   }
 
   const flashcards = [];
 
   for (const [word, wordDict] of Object.entries(vocabulary)) {
-    const highlighted = highlightWord(wordDict.lyrics, word);
-
     flashcards.push({
       word: word,
       translation: wordDict.translation,
-      lyric: highlighted
+      lyric: highlightWord(wordDict.lyrics, word),
+      lyricTranslation: translatedLines[wordDict.lyrics] ?? "",
     });
   }
-
 
   return {
     song: song,
     flashcards: flashcards,
-    originalLyrics: lyrics
+    originalLyrics: lyrics,
+    translatedLyrics: translatedLines,
   };
 }
-
-
