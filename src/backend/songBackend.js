@@ -275,13 +275,9 @@ export async function getLyricWords(lyrics, sourceLanguage) {
   return flashcardList;
 }
 
+
 const TRANSLATE_URL = "https://translation.googleapis.com/language/translate/v2";
-const TRANSLATE_KEY = import.meta.env.VITE_GOOGLE_TRANSLATE_KEY; 
-
-export async function translateLyrics(lyrics, sourceLanguage, targetLanguage){
-
-  return lyrics;
-}
+const TRANSLATE_KEY = import.meta.env.VITE_GOOGLE_TRANSLATE_KEY;
 
 
 
@@ -317,6 +313,7 @@ export async function createFlashcards(trackName, artistName, sourceLanguage, ta
       lyric: highlighted
     });
   }
+
 
   return {
     song: song,

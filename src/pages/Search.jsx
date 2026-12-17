@@ -61,7 +61,6 @@ function Search() {
         song: result.song,
         flashcards: result.flashcards,
         originalLyrics: result.originalLyrics,
-        translatedLyrics: result.translatedLyrics,
         sourceLanguage,
         targetLanguage,
         

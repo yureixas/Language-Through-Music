@@ -25,3 +25,14 @@ Here is the transcript:
 https://chatgpt.com/share/6b17086a-ee4c-83e8-ba25-f94b5a0b4823
 
 I modified it by adjusting the code to be able to work with Search.jsx and Bookmark.jsx
+
+12/16/26
+
+I used AI to help with debugging and figuring out how to make the flashcards can be stored into Firebase storage.
+
+Here is the transcript:
+
+https://claude.ai/share/14d63595-cc90-4635-995d-a605fb12c3bb
+
+I modified variables and also adjusted the code to work closer to how w were taught to access Firebase and functions. 
+There were outputs I chose to ignore since it did not properly work with what I wanted my app to do.

@@ -9,7 +9,6 @@ function FlashcardSet() {
   const [user, setUser] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const [revealedCards, setRevealedCards] = useState([]);
   const [set, setSet] = useState(location.state?.flashcards ? location.state : null);
   const [isSaved, setIsSaved] = useState(location.state?.isSaved ?? false);
  
@@ -73,15 +72,6 @@ async function saveSet() {
   }
 }
 
-
-
-  function toggleCard(word) {
-    setRevealedCards((previous) =>
-      previous.includes(word)
-        ? previous.filter((item) => item !== word)
-        : [...previous, word]
-    );
-  }
 
   if (!user || !set) {
     return <div className="flashcard-set-page"><p>Loading flashcard set...</p></div>;
