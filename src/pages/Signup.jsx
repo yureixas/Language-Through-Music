@@ -1,8 +1,9 @@
+// Polished: Moved submit handler to <form onSubmit> for Enter-key accessibility,
+// added required/minLength/autoComplete attributes for mobile keyboards, and styled fields consistently.
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
-import { Link } from "react-router-dom";
 
 function Signup() {
   const [email, setEmail] = useState("");
@@ -12,6 +13,7 @@ function Signup() {
 
   function signUpUser(e) {
     e.preventDefault();
+    setErrorMessage(null);
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         // Signed up
@@ -25,18 +27,51 @@ function Signup() {
 
   return (
     <div className="login">
-      <form className="login-form">
-         <h2>Sign up</h2>
-        <label htmlFor="email">Email: </label>
-        <input value={email} type="email" id="email" name="email"
-          onChange={(e) => setEmail(e.target.value)} />
-        <label htmlFor="password">Password (6+ characters): </label>
-        <input value={password} type="password" id="password" name="password"
-          onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" onClick={signUpUser}>Sign up</button>
-        <p> Already have an account? <Link to="/login">Log in</Link></p>
+      <form className="login-form" onSubmit={signUpUser}>
+        <h2>Sign up</h2>
+        <p className="auth-subtitle">Create an account to save and review vocabulary sets.</p>
+
+        <div className="form-field">
+          <label htmlFor="email">Email</label>
+          <input
+            value={email}
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="password">Password (6+ characters)</label>
+          <input
+            value={password}
+            type="password"
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            placeholder="At least 6 characters"
+            minLength={6}
+            required
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        <button type="submit">Sign up</button>
+
+        <p className="auth-switch">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+
+        {errorMessage && (
+          <p className="error" role="alert">
+            {errorMessage}
+          </p>
+        )}
       </form>
-      {errorMessage && <p className="error">{errorMessage}</p>}
     </div>
   );
 }

@@ -1,11 +1,11 @@
+// Polished: Grouped form inputs into responsive .form-field blocks, added placeholders
+// and ARIA live/alert regions so the search form feels clean and accessible on all devices.
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { createFlashcards } from "../backend/songBackend";
 import { setDoc, getDoc, doc } from "firebase/firestore";
-import  { db, auth} from '../firebase'; 
-import { onAuthStateChanged} from "firebase/auth";
-
-
+import { db, auth } from "../firebase";
+import { onAuthStateChanged } from "firebase/auth";
 
 function Search() {
   const [user, setUser] = useState(null);
@@ -17,30 +17,24 @@ function Search() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState(false);
 
-
-
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         // User is logged in
         setUser(user);
       } else {
-     
         setUser(null);
         navigate("/login");
       }
     });
-    // Stop listening when the Lounge disappears from the screen
+    // Stop listening when disappears from the screen
     return unsubscribe;
-  }, []);
-  
+  }, [navigate]);
+
   if (user === null) {
-    
     return (
       <div className="search-page">
-        <p>
-          Checking you're logged in...
-        </p>
+        <p className="status-message">Checking you're logged in...</p>
       </div>
     );
   }
@@ -52,124 +46,133 @@ function Search() {
 
     setError("");
     setSearch(true);
-    
+
     try {
-    const result = await createFlashcards( songTitle, artist, sourceLanguage, targetLanguage );
-      
+      const result = await createFlashcards(songTitle, artist, sourceLanguage, targetLanguage);
 
       const setId = `${result.song.id}_${targetLanguage}`;
-      const ref = doc(db, "flashcardSets", setId)
+      const ref = doc(db, "flashcardSets", setId);
       const snap = await getDoc(ref);
 
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          userId: user.uid,
+          song: result.song,
+          flashcards: result.flashcards,
+          originalLyrics: result.originalLyrics,
+          translatedLyrics: result.translatedLyrics,
+          sourceLanguage,
+          targetLanguage,
+        });
+      }
 
-      
-    if (!snap.exists()){
-    
-      await setDoc (ref, {
-        userId: user.uid,
-        song: result.song,
-        flashcards: result.flashcards,
-        originalLyrics: result.originalLyrics,
-        translatedLyrics: result.translatedLyrics,
-        sourceLanguage,
-        targetLanguage,
-        
-      });
-
-    }
-
-    
-
-       navigate(`/flashcard-set/${setId}`);
-    
-    
+      navigate(`/flashcard-set/${setId}`);
     } catch (e) {
       setError(e.message);
-    } 
-    finally{
+    } finally {
       setSearch(false);
     }
-}
-  
+  }
 
   return (
     <div className="search-page">
       <div className="search-title">
         <h1>Language Through Music</h1>
-        <p>
-          Generate vocabulary flashcards by entering a song
-          and learn new words in context
+        <p className="page-subtitle">
+          Generate vocabulary flashcards by entering a song and learn new words in context.
         </p>
       </div>
 
+      {/* Polished: Structured fields + two-column language row on larger screens */}
       <form className="search-form" onSubmit={handleSearch}>
+        <div className="form-field">
+          <label htmlFor="song_title">Song Title</label>
+          <input
+            type="text"
+            className="form-control"
+            name="song_title"
+            id="song_title"
+            placeholder="e.g., Despacito"
+            value={songTitle}
+            onChange={(e) => setSongTitle(e.target.value)}
+            required
+            disabled={search}
+          />
+        </div>
 
-        <label htmlFor="song_title">Song Title</label>
-        <input
-          type="text"
-          className="form-control"
-          name="song_title"
-          id="song_title"
-          value={songTitle}
-          onChange={(e) => setSongTitle(e.target.value)}
-          required
-          disabled={search}
-        />
+        <div className="form-field">
+          <label htmlFor="artist">
+            Artist Name <span className="label-optional">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            className="form-control"
+            name="artist"
+            id="artist"
+            placeholder="e.g., Luis Fonsi"
+            value={artist}
+            onChange={(e) => setArtist(e.target.value)}
+            disabled={search}
+          />
+        </div>
 
-        <label htmlFor="artist">Artist Name <i>(Optional)</i></label>
-        <input
-          type="text"
-          className="form-control"
-          name="artist"
-          id="artist"
-          value={artist}
-          onChange={(e) => setArtist(e.target.value)}
-          disabled={search}
-        />
+        <div className="form-row">
+          <div className="form-field">
+            <label htmlFor="source_language">Original Language</label>
+            <select
+              className="form-control"
+              name="source_language"
+              id="source_language"
+              value={sourceLanguage}
+              onChange={(e) => setSourceLanguage(e.target.value)}
+              required
+              disabled={search}
+            >
+              <option value="es">Spanish</option>
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="it">Italian</option>
+              <option value="de">German</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+            </select>
+          </div>
 
-        <label htmlFor="source_language">Original Language</label>
-        <select
-          className="form-control"
-          name="source_language"
-          id="source_language"
-          value={sourceLanguage}
-          onChange={(e) => setSourceLanguage(e.target.value)}
-          required
-          disabled={search}
-        >
-          <option value="es">Spanish</option>
-          <option value="en">English</option>
-          <option value="fr">French</option>
-          <option value="it">Italian</option>
-          <option value="de">German</option>
-          <option value="pt">Portuguese</option>
-          <option value="ru">Russian</option>
-        </select>
+          <div className="form-field">
+            <label htmlFor="target_language">Translate To</label>
+            <select
+              className="form-control"
+              name="target_language"
+              id="target_language"
+              value={targetLanguage}
+              onChange={(e) => setTargetLanguage("en")}
+              disabled={search}
+            >
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
 
-        <label htmlFor="target_language">Translate To</label>
-        <select
-          className="form-control"
-          name="target_language"
-          id="target_language"
-          value={targetLanguage}
-          onChange={(e) => setTargetLanguage("en")}
-          disabled={search}
-        >
-          <option value="en">English</option>
-          
-        </select>
-
-        <p>
-          <i>*Only language options right now... There may be more in the future</i>
+        <p className="form-footnote">
+          *Only these language options are available right now — more may be added in the future.
         </p>
 
-        <button type="submit" disabled={search}>Generate Flashcards</button>
+        <button type="submit" disabled={search}>
+          {search ? "Generating Flashcards..." : "Generate Flashcards"}
+        </button>
 
-        {search && <p className="search">Searching and creating flashcards... Please hold on</p>}
+        {search && (
+          <p className="search" role="status" aria-live="polite">
+            Searching lyrics and creating vocabulary flashcards... Please hold on.
+          </p>
+        )}
 
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
       </form>
-
-      {error && <p className="error">{error}</p>}
     </div>
   );
 }

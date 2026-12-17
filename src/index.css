@@ -1,100 +1,384 @@
+/* ============================================================================
+   Polished: Global design tokens, reset, accessible focus states, responsive
+   navigation bar, and shared form/button primitives for all devices.
+   ============================================================================ */
+
+/* Added: CSS custom properties (design tokens) preserving the warm cream &
+   charcoal palette while making spacing, colors, and shadows consistent */
+:root {
+  --bg-page: #fdf8f2;
+  --bg-surface: #fffcf9;
+  --bg-white: #ffffff;
+  --bg-subtle: #f4ebe2;
+  --bg-nav: #3c3636;
+
+  --text-primary: #1f1b1a;
+  --text-secondary: #5c5250;
+  --text-muted: #756b68;
+
+  --accent-dark: #2b2727;
+  --accent-warm: #7a6464;
+  --accent-warm-light: #efe4df;
+
+  --border-subtle: #e3d6ce;
+  --border-strong: #bfa8a1;
+
+  --success-bg: #e6f4ea;
+  --success-text: #1e6236;
+  --danger: #b00020;
+  --danger-bg: #fdecef;
+
+  --shadow-sm: 0 2px 8px rgba(45, 34, 28, 0.06);
+  --shadow-md: 0 8px 24px rgba(45, 34, 28, 0.09);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --nav-height: 64px;
+}
+
+/* Added: Global border-box prevents horizontal overflow on narrow mobile screens */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Polished: Clean system typography, minimum full viewport height, and matched navbar offset */
 body {
-  font-family: system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
   width: 100%;
+  min-height: 100vh;
   margin: 0;
-   background-color: #fdf8f2;
-  color: #111;
-  padding-top: 40px;
-  
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  padding-top: var(--nav-height);
+  overflow-x: hidden;
 }
 
-
-nav {
-  display: flex;
-  border-bottom: 1px solid #3a3232;
+/* Added: Accessible keyboard focus ring visible across all interactive elements */
+:focus-visible {
+  outline: 3px solid var(--accent-warm);
+  outline-offset: 2px;
 }
 
-
-
-.navbar {
+/* Added: Skip-to-main-content link for keyboard & screen-reader users */
+.skip-link {
   position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  background-color: var(--accent-dark);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Added: Main content container beneath the fixed navbar */
+.main-content {
+  width: 100%;
+  min-height: calc(100vh - var(--nav-height));
+}
+
+/* ============================================================================
+   Polished: Fixed Responsive Navigation Bar (desktop horizontal + mobile drawer)
+   ============================================================================ */
+.navbar-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   z-index: 100;
-  top: 0;
-  background-color: #454242;
-  color: white;
+}
+
+.navbar {
+  width: 100%;
+  min-height: var(--nav-height);
+  background-color: var(--bg-nav);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 12px rgba(20, 15, 13, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
+  gap: 16px;
+  padding: 10px clamp(16px, 3vw, 32px);
 }
 
-.navbar h1{
-  color: white;
-  font-size: 18px;
-  font-weight: bold;
+.navbar-brand {
+  margin: 0;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.navbar a {
-  color: white;
+.navbar-brand a {
+  color: #ffffff;
   text-decoration: none;
-  margin-right: 20px;
 }
 
-.navbar a:hover {
-  text-decoration: underline;
+.navbar-brand a:hover {
+  opacity: 0.9;
 }
 
-
-
-form {
-  display: grid;
-  gap: 8px;
-  max-width: 300px;
-}
-input {
-  padding: 6px;
-}
-
-
-
-button {
+/* Added: Desktop horizontal nav links with active pill highlight */
+.navbar-links {
   display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.navbar-links a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.navbar-links a:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.navbar-links a.active {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Added: Mobile hamburger toggle button (hidden on desktop) */
+.navbar-toggle {
+  display: none;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 20px;
-  background-color: #292929;
-  color: white;
-  border: none;
-  border-radius: 9px;
-  font-size: 16px;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+}
+
+.navbar-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.navbar-toggle-bar {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: #ffffff;
+  border-radius: 2px;
+}
+
+/* Added: Mobile dropdown navigation menu below 720px */
+@media (max-width: 720px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .navbar-toggle {
+    display: flex;
+  }
+
+  .navbar-links:not(.navbar-links--logged-out) {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding: 8px 0 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 4px;
+  }
+
+  .navbar-links.is-open {
+    display: flex;
+  }
+
+  .navbar-links:not(.navbar-links--logged-out) a {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+  }
+}
+
+/* ============================================================================
+   Polished: Shared Form Controls & Accessible Buttons
+   (Removed restrictive global `form { max-width: 300px }` so forms scale cleanly)
+   ============================================================================ */
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background-color: var(--bg-white);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  min-height: 44px;
+  width: 100%;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-warm);
+  box-shadow: 0 0 0 3px rgba(122, 100, 100, 0.18);
+}
+
+input::placeholder {
+  color: #9e938f;
+}
+
+/* Polished: Primary button with accessible 44px minimum touch height */
+button,
+.btn-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  background-color: var(--accent-dark);
+  color: #ffffff;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
   text-align: center;
-
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
-button:hover {
-  background-color: #8a7676;
+button:hover:not(:disabled),
+.btn-link:hover {
+  background-color: var(--accent-warm);
 }
 
+button:active:not(:disabled),
+.btn-link:active {
+  transform: translateY(1px);
+}
+
+/* Added: Secondary, small, danger, and text button variants for clean visual hierarchy */
+.btn-secondary {
+  background-color: var(--bg-white);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--accent-warm);
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 7px 14px;
+  font-size: 0.875rem;
+}
+
+.btn-danger-outline {
+  background-color: transparent;
+  color: var(--danger);
+  border: 1.5px solid rgba(176, 0, 32, 0.45);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.btn-text {
+  min-height: 34px;
+  padding: 4px 10px;
+  background-color: transparent;
+  color: var(--accent-warm);
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-text:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+button:disabled {
+  background-color: #a69f9c;
+  border-color: transparent;
+  color: #ffffff;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+input:disabled,
+select:disabled {
+  background-color: #f3efec;
+  cursor: not-allowed;
+}
+
+/* Status & validation text styles */
 .error {
-  color: #b00020;
+  color: var(--danger);
+  background-color: var(--danger-bg);
+  border: 1px solid rgba(176, 0, 32, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-top: 8px;
+  font-size: 0.9rem;
 }
 
-.search{
-  color: rgb(0, 0, 75);
+.search {
+  color: #253b6e;
+  background-color: #edf2fb;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  margin: 0;
 }
 
-button:disabled { 
-  background-color: grey;
-  opacity: 0.6;
-   cursor:not-allowed;
+.status-message {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 48px 16px;
+  font-size: 1rem;
 }
 
-input:disabled{
-  cursor:not-allowed;
-}
-
-select:disabled{
-  cursor:not-allowed;
+/* Added: Respect user OS accessibility setting for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

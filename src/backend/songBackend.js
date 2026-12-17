@@ -32,11 +32,17 @@ export async function searchSong(songTitle, artist) {
     throw new Error("No plain lyrics available for this song.");
   }
 
+  // Polished: Preserve additional LRCLIB fields (album, duration, and timestamped syncedLyrics)
+  // so the Review page can display song metadata and synced timestamps alongside flashcards.
+  // Note: LRCLIB API only provides lyrics/track metadata and does not include video links.
   return {
     id: matchingSong.id,
     title: matchingSong.trackName,
     artist: matchingSong.artistName,
+    album: matchingSong.albumName || "",
+    duration: matchingSong.duration || null,
     lyrics: matchingSong.plainLyrics,
+    syncedLyrics: matchingSong.syncedLyrics || "",
   };
 }
 
@@ -351,4 +357,140 @@ export async function createFlashcards(trackName, artistName, sourceLanguage, ta
     originalLyrics: lyrics,
     translatedLyrics: translatedLines,
   };
+}
+
+// ============================================================================
+// Added: Automatic song media lookup & LRCLIB synced-lyrics helpers for Review.jsx
+// Note: The LRCLIB API returns track metadata and lyrics (plain + synced LRC),
+// not video URLs. `fetchSongMedia` automatically looks up a playable music video
+// (or audio preview fallback) via the free iTunes Search API using the LRCLIB
+// song title and artist—no extra API key or manual URL input required.
+// ============================================================================
+
+// Added: Automatically fetch a playable music video (or audio preview fallback)
+// for a song using the free, no-key iTunes Search API.
+export async function fetchSongMedia(title, artist) {
+  const query = [title, artist].filter(Boolean).join(" ").trim();
+  if (!query) return null;
+
+  const titleLower = (title || "").trim().toLowerCase();
+  const artistLower = (artist || "").trim().toLowerCase();
+
+  // Helper to pick the best-matching result that has a playable previewUrl
+  function pickBestMatch(results) {
+    if (!Array.isArray(results) || results.length === 0) return null;
+    const withPreview = results.filter((item) => item.previewUrl);
+    if (withPreview.length === 0) return null;
+
+    const exact = withPreview.find((item) => {
+      const itemTrack = (item.trackName || "").toLowerCase();
+      const itemArtist = (item.artistName || "").toLowerCase();
+      return (
+        itemTrack.includes(titleLower) &&
+        (!artistLower || itemArtist.includes(artistLower))
+      );
+    });
+
+    return exact || withPreview[0];
+  }
+
+  // Upgrade http:// URLs to https:// so media plays safely on HTTPS sites
+  function toHttps(url) {
+    return url ? url.replace(/^http:\/\//i, "https://") : "";
+  }
+
+  // 1. Try finding a music video preview first
+  try {
+    const videoRes = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=musicVideo&limit=5`
+    );
+    if (videoRes.ok) {
+      const videoData = await videoRes.json();
+      const match = pickBestMatch(videoData.results);
+      if (match) {
+        return {
+          type: "video",
+          previewUrl: toHttps(match.previewUrl),
+          artworkUrl: toHttps(match.artworkUrl100).replace("100x100bb", "600x600bb"),
+          trackViewUrl: toHttps(match.trackViewUrl),
+          trackName: match.trackName || title,
+          artistName: match.artistName || artist,
+        };
+      }
+    }
+  } catch (error) {
+    console.warn("Unable to fetch music video preview from iTunes:", error);
+  }
+
+  // 2. Fallback: fetch an audio preview + album artwork if no music video is available
+  try {
+    const songRes = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=5`
+    );
+    if (songRes.ok) {
+      const songData = await songRes.json();
+      const match = pickBestMatch(songData.results);
+      if (match) {
+        return {
+          type: "audio",
+          previewUrl: toHttps(match.previewUrl),
+          artworkUrl: toHttps(match.artworkUrl100).replace("100x100bb", "600x600bb"),
+          trackViewUrl: toHttps(match.trackViewUrl),
+          trackName: match.trackName || title,
+          artistName: match.artistName || artist,
+        };
+      }
+    }
+  } catch (error) {
+    console.warn("Unable to fetch audio preview from iTunes:", error);
+  }
+
+  return null;
+}
+
+// Added: Build a pre-filled YouTube search URL using the song title and artist
+// returned by LRCLIB so users can open the full-length video on YouTube in one click.
+export function buildYouTubeSearchUrl(title, artist) {
+  const query = [title, artist, "official video"].filter(Boolean).join(" ").trim();
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
+// Added: Fetch a track's LRCLIB record by ID to retrieve syncedLyrics for older
+// saved flashcard sets that were created before syncedLyrics were stored.
+export async function fetchSyncedLyricsById(lrclibId) {
+  if (!lrclibId) return "";
+  try {
+    const response = await fetch(`${LRCLIB_URL}/get/${encodeURIComponent(lrclibId)}`);
+    if (!response.ok) return "";
+    const data = await response.json();
+    return data.syncedLyrics || "";
+  } catch (error) {
+    console.warn("Unable to fetch LRCLIB synced lyrics:", error);
+    return "";
+  }
+}
+
+// Added: Parse LRCLIB LRC-formatted syncedLyrics ("[mm:ss.xx] lyric text")
+// into structured objects with formatted timestamp labels and text lines.
+export function parseSyncedLyrics(syncedLyrics) {
+  if (!syncedLyrics || typeof syncedLyrics !== "string") return [];
+
+  return syncedLyrics
+    .split("\n")
+    .map((rawLine) => {
+      const match = rawLine.match(/^\[(\d{2}):(\d{2})(?:\.\d+)?\]\s*(.*)$/);
+      if (!match) return null;
+
+      const minutes = Number(match[1]);
+      const seconds = Number(match[2]);
+      const text = match[3].trim();
+      if (!text) return null;
+
+      return {
+        timeLabel: `${match[1]}:${match[2]}`,
+        seconds: minutes * 60 + seconds,
+        text,
+      };
+    })
+    .filter(Boolean);
 }
