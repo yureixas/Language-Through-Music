@@ -17,3 +17,7 @@ The current languages available for this project are:
 - Russian
 
 More languages may be added in the future.
+
+## AI Statement
+
+I used AI and agentic AI to help create this project. [ai-use.md](ai-use.md) shows my logs, prompts, AI outputs, how I used it and what I modified.
