@@ -34,7 +34,6 @@ if (user === null) {
       <div>
         <Link to="/search">Search</Link>
         <Link to="/bookmark">Bookmark</Link>
-        <Link to="/review">Review</Link>
         <Link to={`/profile/${user.email}`}>Profile</Link>
       </div>
     </nav>

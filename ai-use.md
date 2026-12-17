@@ -36,3 +36,9 @@ https://claude.ai/share/14d63595-cc90-4635-995d-a605fb12c3bb
 
 I modified variables and also adjusted the code to work closer to how w were taught to access Firebase and functions. 
 There were outputs I chose to ignore since it did not properly work with what I wanted my app to do.
+
+I also used AI to help with writing the backend code to accessing the Google Translate API so that it could properly work with my project.
+
+https://claude.ai/share/a184c054-d5f5-4485-8cbe-b3619104db11 
+
+I troubleshooted the code and adjusted it to align with the Search.jsx function so that it could pass into my project without any bugs.

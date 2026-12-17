@@ -23,7 +23,6 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/search" element={<Search />} />
         <Route path="/bookmark" element={<Bookmark />} />
-        <Route path="/review" element={<Review />} />
         <Route path="/flashcard-set/:setId" element={<FlashcardSet />} />
         <Route path="/flashcard-set/:setId/cards/:cardId" element={<Flashcard />} />
         <Route path="/profile/:name" element={<Profile />} />

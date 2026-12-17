@@ -237,14 +237,10 @@
 }
 
 .flashcard-page-header {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: row;
-  position: relative;
-  padding: 30px;
-  gap: 23vw;
-  color: #625d5d;
   
+  padding: 30px;
+  color: #625d5d;
+
 }
 
 .flashcard-language {
@@ -261,7 +257,6 @@
 .individual-flashcard {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   width: 60vw;
   margin: 25px auto 25px;
   border: 2px solid #b5b1aa;
@@ -295,9 +290,6 @@
 
 }
 
-.individual-flashcard-definitions li {
-  margin-bottom: 12px;
-}
 
 .flashcard-tap-lyric {
   color: #777;
@@ -376,8 +368,6 @@
   align-items: flex-start;
   gap: 10px;
   margin: 30px 0;
- 
-  
   padding: 0 0 4vw 4vw;
 
 }
@@ -397,7 +387,6 @@
   margin: 0.5vw;
   border: 1px solid #cfcfcf;
   border-radius: 12px;
-
   cursor: pointer;
   background-color: white;
   gap: 15px;
@@ -418,7 +407,7 @@
   font-family: Arial, sans-serif;
 }
 
-@media (max-width: 300px) {
+@media (max-width: 900px) {
   .flashcard-page {
     padding: 20px 15px;
   }
@@ -456,9 +445,17 @@
     width: 100%;
   }
 
-  .flashcard-sets{
-    width: 100%;
-    
+   .flashcard{
+    width: 50vw;
+    height: 45vw;
+
   }
+
+    .flashcard-sets{
+    width: 40vw;
+    height: 35vw;
+
+  }
+  
 }
 
