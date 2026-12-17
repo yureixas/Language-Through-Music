@@ -116,15 +116,6 @@ export async function getDefinition(word, sourceLanguage) {
     return null;
   }
 
-
- 
-
- 
-
-
-  
-
-
 }
 
 
@@ -152,7 +143,7 @@ const commonWords = {
     "vosotros", "ellos", "ellas", "me", "te", "se", "nos", "vos",
     "mi", "mis", "tus", "su", "sus", "este", "esta", "estos", "estas",
     "ese", "esa", "esos", "esas", "si", "sí", "no", "ya", "mucho",
-    "mucha", "muchos", "muchas"
+    "mucha", "muchos", "muchas", "que", "muy", "lo"
   ]),
 
   fr: new Set([
@@ -283,6 +274,15 @@ export async function getLyricWords(lyrics, sourceLanguage) {
 
   return flashcardList;
 }
+
+const TRANSLATE_URL = "https://translation.googleapis.com/language/translate/v2";
+const TRANSLATE_KEY = import.meta.env.VITE_GOOGLE_TRANSLATE_KEY; 
+
+export async function translateLyrics(lyrics, sourceLanguage, targetLanguage){
+
+  return lyrics;
+}
+
 
 
 

@@ -1,15 +1,81 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import { createFlashcards } from "../backend/songBackend";
+import { collection, addDoc, query, where, getDocs, doc, updateDoc } from "firebase/firestore";
+import  { db, auth} from '../firebase'; 
+import { onAuthStateChanged, signOut } from "firebase/auth";
 
-import { useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
+
 
 function Bookmark() {
-  const location = useLocation();
   const navigate = useNavigate();
-  const song = location.state?.song;
-  const flashcards = location.state?.flashcards || [];
+  const [user, setUser] = useState(null);
+  const [flashcardSets, setFlashcardSets] = useState([]);
 
 
-  const [revealedCards, setRevealedCards] = useState([]);
+    useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // User is logged in
+        setUser(user);
+      } else {
+     
+        setUser(null);
+        navigate("/login");
+      }
+    });
+    // Stop listening when the Lounge disappears from the screen
+    return unsubscribe;
+    }, []);
+
+  
+  useEffect(() => {
+    async function getFlashcardSetsFromDb() {
+      try {
+        const q = query(collection(db, "flashcardSets"), where("userId", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+        const fetchedFlashcards = querySnapshot.docs.map((set) => ({...set.data(), id: set.id}));
+        setFlashcardSets(fetchedFlashcards);
+      }
+      catch(e) {
+        console.error("Error fetching flashcard sets: ", e);
+      }
+    }
+
+    if (user) {
+      getFlashcardSetsFromDb();
+    }
+
+  }, [user]);
+
+    async function addFlashcardSet() {
+
+      const newSet = {
+        title: `My flashcard set ${flashcardSets.length + 1}`, userId: user.uid,
+      };
+
+      try {
+        const setRef = await addDoc(
+          collection(db, "flashcardSets"),
+          newSet
+        );
+
+        const newFlashcardSets = flashcardSets.concat([
+          {
+            ...newSet,
+            id: setRef.id
+          }
+        ]);
+
+        setFlashcardSets(newFlashcardSets);
+
+      }
+      catch(e) {
+        console.error("Error adding flashcard set: ", e);
+      }
+   }
+
+
 
   function toggleCard(word) {
     setRevealedCards((previous) =>
@@ -21,10 +87,13 @@ function Bookmark() {
 
 
   // Handle users opening Bookmark directly
-  if (!song) {
+
+  
+  if (flashcardSets.length === 0) {
     return (
-      <div>
-        <h2>No song selected</h2>
+      <div className="bookmark-page">
+        <h2>No flashcards sets saved</h2>
+        <p>Create flashcards by searching up a song</p>
         <button onClick={() => navigate("/")}>
           Back to Search
         </button>
@@ -32,69 +101,39 @@ function Bookmark() {
     );
   }
 
+  
+
+  if (user === null) {
+  return (
+    <p>Checking you're logged in...</p>
+  );
+}
+
   return (
     <div className="bookmark-page">
-     <div className="song-info-nav">
-        <div className="song-info">
-        <h1>{song.title}</h1>
-        <h3>{song.artist}</h3>
+        <h1> Saved Flashcard Sets</h1>
+
+
+        <div className="flashcard-sets-container">
+
+       
+          {flashcardSets.map(set => (
+              <div key={set.id} className="flashcard-sets" onClick={() => navigate(`/flashcard-set/${set.id}`)}>
+                <h2>{set.song.title}</h2>
+                <h3>by {set.song.artist}</h3>
+                <p>Click to view flashcards</p>
+              </div>
+            ))
+            
+          }
+
+
+       
+          
         </div>
-     
-      <p>{flashcards.length} vocabulary words </p>
-      </div>
 
-      <div className="flashcard-grid">
-        {flashcards.map((card) => {
-          const isRevealed = revealedCards.includes(card.word);
-
-          return (
-            <div
-              className="flashcard"
-              key={card.word}
-              onClick={() => toggleCard(card.word)}
-            >
-              {isRevealed ? (
-                <>
-                  <h3>{card.word}</h3>
-
-                  {card.translation?.length > 0 ? (
-                    card.translation.map((entry, index) => (
-                      <div key={index}>
-                        <i className="flashcard-title">{entry.partOfSpeech}</i>
-
-                        <div>
-                        {entry.definitions.map((definition, i) => (
-                          <p className="flashcard-definition" key={i}>
-                            {definition}
-                          </p>
-                        ))}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No definition found.</p>
-                  )}
-
-                  
-                    <strong>Lyric context:</strong>
-                    <br />
-                    <p dangerouslySetInnerHTML={{ __html: card.lyric }} />
-                  
-                </>
-              ) : (
-                <div>
-                  <h2>{card.word}</h2>
-                  <p className="flashcard-reveal">Click to reveal</p>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <button className="anotherSongBtn" onClick={() => navigate("/")}>
-        Search Another Song
-      </button>
+  
+      
     </div>
   );
 }
